@@ -1,0 +1,37 @@
+@model Computer
+
+@{
+    ViewData["Title"] = "Детали компьютера";
+}
+
+<h2>Детали компьютера</h2>
+
+<div class="card" style="max-width: 500px;">
+    <div class="card-body">
+        <h4 class="card-title">@Model.Name</h4>
+        <dl class="row">
+            <dt class="col-sm-5">Описание:</dt>
+            <dd class="col-sm-7">@(Model.Description ?? "—")</dd>
+
+            <dt class="col-sm-5">Цена за час:</dt>
+            <dd class="col-sm-7">@Model.HourlyRate ₽</dd>
+
+            <dt class="col-sm-5">Статус:</dt>
+            <dd class="col-sm-7">@Model.Status</dd>
+
+            <dt class="col-sm-5">Активен:</dt>
+            <dd class="col-sm-7">@(Model.IsActive ? "Да" : "Нет")</dd>
+
+            <dt class="col-sm-5">Бронирований:</dt>
+            <dd class="col-sm-7">@Model.Reservations.Count</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-3">
+    @if (User.IsInRole("admin"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Редактировать</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

@@ -6,12 +6,12 @@ public class Reservation
 {
     public int Id { get; set; }
 
-    // Ссылка на пользователя
+    // ссылка на пользователя
     [Required]
     public int UserId { get; set; }
     public User? User { get; set; }
 
-    // Ссылка на компьютер
+    // ссылка на компьютер
     [Required]
     public int ComputerId { get; set; }
     public Computer? Computer { get; set; }
@@ -22,15 +22,15 @@ public class Reservation
     [Required(ErrorMessage = "Введите время окончания")]
     public DateTime EndTime { get; set; }
 
-    // Фактическое время окончания (заполняется после сеанса)
+    // фактическое время окончания (заполняется после сеанса)
     public DateTime? ActualEndTime { get; set; }
 
-    // Общая стоимость
+    // общая стоимость
     public decimal TotalPrice { get; set; }
 
-    // Статус: created, active, completed, cancelled
+    // статус: created, active, completed, cancelled
     public string Status { get; set; } = "created";
 
-    // Дата создания брони
+    // дата создания брони
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

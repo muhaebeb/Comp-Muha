@@ -1,0 +1,133 @@
+@model Reservation
+
+@{
+    ViewData["Title"] = "Новое бронирование";
+
+    // получаем минимальную дату (сейчас)
+    var minDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<h2>Новое бронирование</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Компьютер</label>
+                <select asp-for="ComputerId" asp-items="ViewBag.Computers" class="form-select" id="computerSelect">
+                    <option value="">-- Выберите компьютер --</option>
+                </select>
+                <span asp-validation-for="ComputerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StartTime" class="form-label">Время начала</label>
+                <input asp-for="StartTime" type="datetime-local" class="form-control" id="startTime" min="@minDate" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EndTime" class="form-label">Время окончания</label>
+                <input asp-for="EndTime" type="datetime-local" class="form-control" id="endTime" min="@minDate" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+
+            <!-- автоподсчёт стоимости -->
+            <div class="card bg-light mb-3" id="priceCard" style="display:none;">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Длительность:</span>
+                        <strong id="duration">--</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Стоимость:</span>
+                        <strong id="totalPrice" class="text-success">--</strong>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Забронировать</button>
+            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // цены компьютеров (из контроллера)
+        var prices = @Json.Serialize(ViewBag.ComputerPrices);
+
+        // берём цены из option data-атрибутов (проще через JS)
+        document.querySelectorAll('#computerSelect option').forEach(function (opt) {
+            if (opt.value) {
+                // будем считать на сервере, пока используем простой подход
+            }
+        });
+
+        var startInput = document.getElementById('startTime');
+        var endInput = document.getElementById('endTime');
+        var computerSelect = document.getElementById('computerSelect');
+
+        // обновить минимум для endTime при выборе startTime
+        startInput.addEventListener('change', function () {
+            endInput.min = this.value;
+            if (endInput.value && endInput.value < this.value) {
+                endInput.value = '';
+            }
+            calcPrice();
+        });
+
+        endInput.addEventListener('change', calcPrice);
+        computerSelect.addEventListener('change', calcPrice);
+
+        function calcPrice() {
+            var card = document.getElementById('priceCard');
+            var start = startInput.value;
+            var end = endInput.value;
+
+            if (!start || !end) {
+                card.style.display = 'none';
+                return;
+            }
+
+            var startDate = new Date(start);
+            var endDate = new Date(end);
+            var diffMs = endDate - startDate;
+
+            if (diffMs <= 0) {
+                card.style.display = 'none';
+                return;
+            }
+
+            var hours = diffMs / (1000 * 60 * 60);
+            var durationText = '';
+
+            if (hours >= 1) {
+                durationText = Math.floor(hours) + ' ч';
+                var mins = Math.round((hours - Math.floor(hours)) * 60);
+                if (mins > 0) durationText += ' ' + mins + ' мин';
+            } else {
+                durationText = Math.round(hours * 60) + ' мин';
+            }
+
+            document.getElementById('duration').textContent = durationText;
+
+            // цену считаем точно
+            var compId = computerSelect.value;
+            if (compId && prices[compId]) {
+                var hourlyRate = prices[compId];
+                var total = Math.round(hours * hourlyRate * 100) / 100;
+                document.getElementById('totalPrice').textContent = total + ' ₽';
+            } else {
+                document.getElementById('totalPrice').textContent = 'выберите ПК';
+            }
+
+            card.style.display = 'block';
+        }
+    </script>
+}

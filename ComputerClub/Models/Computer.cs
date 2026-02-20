@@ -15,12 +15,19 @@ public class Computer
     [Range(1, 10000, ErrorMessage = "Стоимость должна быть от 1 до 10000")]
     public decimal HourlyRate { get; set; }
 
-    // Статус: free, busy, reserved, disabled
+    // статус: free, busy, reserved, disabled
     public string Status { get; set; } = "free";
 
-    // Активен ли компьютер
+    // активен ли компьютер
     public bool IsActive { get; set; } = true;
 
-    // Список всех бронирований этого компьютера
+    // координаты на карте (для будущей интерактивной карты)
+    public int? PositionX { get; set; }
+    public int? PositionY { get; set; }
+
+    // список всех бронирований этого компьютера
     public List<Reservation> Reservations { get; set; } = new List<Reservation>();
+
+    // список периферии компьютера
+    public List<Peripheral> Peripherals { get; set; } = new List<Peripheral>();
 }

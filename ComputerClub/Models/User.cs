@@ -14,10 +14,16 @@ public class User
 
     public string? Name { get; set; }
 
+    // роль пользователя: "user" или "admin"
+    public string Role { get; set; } = "user";
+
     public decimal Balance { get; set; } = 0;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-    // Список всех бронирований пользователя
+    // список всех бронирований пользователя
     public List<Reservation> Reservations { get; set; } = new List<Reservation>();
+
+    // история платежей
+    public List<Payment> Payments { get; set; } = new List<Payment>();
 }
