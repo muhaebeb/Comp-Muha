@@ -1,0 +1,64 @@
+@model IEnumerable<ComputerClub.Models.Tariff>
+
+@{
+    ViewData["Title"] = "Тарифы";
+}
+
+<h2>Тарифы</h2>
+
+@if (User.IsInRole("admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-success">Добавить тариф</a>
+    </p>
+}
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row gx-2 gy-2">
+        <div class="col-sm-6">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Поиск по названию или описанию..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Искать</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Тарифы не найдены.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]">
+                        @(ViewData["CurrentSort"]?.ToString() == "name_desc" ? "Название (Я-А)" : (string.IsNullOrEmpty(ViewData["CurrentSort"]?.ToString()) ? "Название (А-Я)" : "Название"))
+                    </a>
+                </th>
+                <th>Описание</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Description</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Детали</a>
+                        @if (User.IsInRole("admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Редактировать</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Удалить</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

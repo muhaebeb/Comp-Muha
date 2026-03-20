@@ -1,0 +1,39 @@
+@model ComputerClub.Models.Tariff
+
+@{
+    ViewData["Title"] = "Детали тарифа";
+}
+
+<h2>Детали тарифа</h2>
+
+<div>
+    <dl class="row mt-4">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+    </dl>
+</div>
+
+@if (Model.TariffPackages != null && Model.TariffPackages.Any())
+{
+    <h4 class="mt-4">Пакеты в этом тарифе:</h4>
+    <ul class="list-group">
+    @foreach(var package in Model.TariffPackages)
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            @package.Name (@package.DurationHours ч)
+            <span class="badge bg-primary rounded-pill">@package.FixedPrice ₽</span>
+        </li>
+    }
+    </ul>
+}
+
+<div class="mt-4">
+    @if (User.IsInRole("admin"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Редактировать</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>
