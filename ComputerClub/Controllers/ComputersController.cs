@@ -17,10 +17,48 @@ namespace ComputerClub.Controllers
         }
 
         // показать список всех компьютеров
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, string? statusFilter, string? sortOrder)
         {
-            var computers = await _context.Computers.ToListAsync();
-            return View(computers);
+            ViewData["CurrentFilter"] = searchString;
+            ViewData["CurrentStatus"] = statusFilter;
+            ViewData["NameSortParm"] = String.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+            ViewData["PriceSortParm"] = sortOrder == "Price" ? "price_desc" : "Price";
+            ViewData["CurrentSort"] = sortOrder;
+
+            var computers = from c in _context.Computers
+                            select c;
+
+            // Поиск
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                computers = computers.Where(c => c.Name.Contains(searchString) 
+                                              || c.Description != null && c.Description.Contains(searchString));
+            }
+
+            // Фильтрация
+            if (!String.IsNullOrEmpty(statusFilter))
+            {
+                computers = computers.Where(c => c.Status == statusFilter);
+            }
+
+            // Сортировка
+            switch (sortOrder)
+            {
+                case "name_desc":
+                    computers = computers.OrderByDescending(c => c.Name);
+                    break;
+                case "Price":
+                    computers = computers.OrderBy(c => c.HourlyRate);
+                    break;
+                case "price_desc":
+                    computers = computers.OrderByDescending(c => c.HourlyRate);
+                    break;
+                default:
+                    computers = computers.OrderBy(c => c.Name);
+                    break;
+            }
+
+            return View(await computers.ToListAsync());
         }
 
         // подробности о компьютере

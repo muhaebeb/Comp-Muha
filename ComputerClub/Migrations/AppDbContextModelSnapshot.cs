@@ -24,6 +24,7 @@ namespace ComputerClub.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Description")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("HourlyRate")
@@ -34,7 +35,14 @@ namespace ComputerClub.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("PositionX")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PositionY")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -46,6 +54,67 @@ namespace ComputerClub.Migrations
                         .IsUnique();
 
                     b.ToTable("Computers");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Payments");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.Peripheral", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ComputerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComputerId");
+
+                    b.ToTable("Peripherals");
                 });
 
             modelBuilder.Entity("ComputerClub.Models.Reservation", b =>
@@ -71,7 +140,11 @@ namespace ComputerClub.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("TariffPackageId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<decimal>("TotalPrice")
                         .HasColumnType("TEXT");
@@ -83,12 +156,67 @@ namespace ComputerClub.Migrations
 
                     b.HasIndex("ComputerId");
 
+                    b.HasIndex("TariffPackageId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("Reservations", t =>
                         {
                             t.HasCheckConstraint("CK_TimeCheck", "EndTime > StartTime");
                         });
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.Tariff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Tariffs");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.TariffPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DurationHours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("FixedPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TariffId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("TariffId");
+
+                    b.ToTable("TariffPackages");
                 });
 
             modelBuilder.Entity("ComputerClub.Models.User", b =>
@@ -104,14 +232,17 @@ namespace ComputerClub.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
+                        .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Phone")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Role")
@@ -126,6 +257,28 @@ namespace ComputerClub.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ComputerClub.Models.Payment", b =>
+                {
+                    b.HasOne("ComputerClub.Models.User", "User")
+                        .WithMany("Payments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.Peripheral", b =>
+                {
+                    b.HasOne("ComputerClub.Models.Computer", "Computer")
+                        .WithMany("Peripherals")
+                        .HasForeignKey("ComputerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Computer");
+                });
+
             modelBuilder.Entity("ComputerClub.Models.Reservation", b =>
                 {
                     b.HasOne("ComputerClub.Models.Computer", "Computer")
@@ -133,6 +286,11 @@ namespace ComputerClub.Migrations
                         .HasForeignKey("ComputerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("ComputerClub.Models.TariffPackage", "TariffPackage")
+                        .WithMany("Reservations")
+                        .HasForeignKey("TariffPackageId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("ComputerClub.Models.User", "User")
                         .WithMany("Reservations")
@@ -142,16 +300,43 @@ namespace ComputerClub.Migrations
 
                     b.Navigation("Computer");
 
+                    b.Navigation("TariffPackage");
+
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ComputerClub.Models.TariffPackage", b =>
+                {
+                    b.HasOne("ComputerClub.Models.Tariff", "Tariff")
+                        .WithMany("TariffPackages")
+                        .HasForeignKey("TariffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tariff");
+                });
+
             modelBuilder.Entity("ComputerClub.Models.Computer", b =>
+                {
+                    b.Navigation("Peripherals");
+
+                    b.Navigation("Reservations");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.Tariff", b =>
+                {
+                    b.Navigation("TariffPackages");
+                });
+
+            modelBuilder.Entity("ComputerClub.Models.TariffPackage", b =>
                 {
                     b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("ComputerClub.Models.User", b =>
                 {
+                    b.Navigation("Payments");
+
                     b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618

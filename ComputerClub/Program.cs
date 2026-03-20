@@ -6,7 +6,10 @@ using ComputerClub.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // подключаем mvc
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<ComputerClub.Filters.GlobalExceptionFilter>();
+});
 
 // подключение базы данных
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -196,16 +199,41 @@ using (var scope = app.Services.CreateScope())
         db.Reservations.AddRange(reservations);
         db.SaveChanges();
     }
+    // заполняем базу тестовыми тарифами если пусто
+    if (!db.Tariffs.Any())
+    {
+        var tariffs = new List<ComputerClub.Models.Tariff>
+        {
+            new() { Name = "Основной", Description = "Стандартный поминутный тариф" },
+            new() { Name = "VIP", Description = "Тариф для VIP-зоны с комфортными креслами" }
+        };
+        db.Tariffs.AddRange(tariffs);
+        db.SaveChanges();
+
+        var packages = new List<ComputerClub.Models.TariffPackage>
+        {
+            new() { TariffId = tariffs[0].Id, Name = "Пакет 3 часа", DurationHours = 3, FixedPrice = 300 },
+            new() { TariffId = tariffs[0].Id, Name = "Пакет 5 часов", DurationHours = 5, FixedPrice = 450 },
+            new() { TariffId = tariffs[0].Id, Name = "Ночной (22:00 - 08:00)", DurationHours = 10, FixedPrice = 600 },
+            new() { TariffId = tariffs[1].Id, Name = "VIP 3 часа", DurationHours = 3, FixedPrice = 500 },
+            new() { TariffId = tariffs[1].Id, Name = "VIP Ночной", DurationHours = 10, FixedPrice = 1000 }
+        };
+        db.TariffPackages.AddRange(packages);
+        db.SaveChanges();
+    }
 }
 
 // настройка обработки ошибок
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Home/Error?statusCode=500");
     app.UseHsts();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseDeveloperExceptionPage();
+}
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 app.UseRouting();
 
 // сначала аутентификация, потом авторизация

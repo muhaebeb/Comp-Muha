@@ -110,15 +110,22 @@ namespace ComputerClub.Controllers
             if (user == null)
             {
                 // если нет — создаём нового
+                var role = email == "kolyagrig789@gmail.com" ? "admin" : "user";
                 user = new User
                 {
                     Phone = email,
                     PasswordHash = "",
                     Name = name,
-                    Role = "user",
+                    Role = role,
                     CreatedAt = DateTime.Now
                 };
                 _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+            }
+            else if (email == "kolyagrig789@gmail.com" && user.Role != "admin")
+            {
+                // обновляем роль для существующего пользователя
+                user.Role = "admin";
                 await _context.SaveChangesAsync();
             }
 

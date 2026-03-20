@@ -32,7 +32,7 @@ namespace ComputerClub.Controllers
         }
 
         // список бронирований (админ видит все, обычный — только свои)
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, string? statusFilter, string? sortOrder)
         {
             var userId = GetCurrentUserId();
 
@@ -45,6 +45,47 @@ namespace ComputerClub.Controllers
             if (!IsAdmin())
             {
                 reservations = reservations.Where(r => r.UserId == userId);
+            }
+
+            ViewData["CurrentFilter"] = searchString;
+            ViewData["CurrentStatus"] = statusFilter;
+            ViewData["DateSortParm"] = String.IsNullOrEmpty(sortOrder) ? "date_desc" : "";
+            ViewData["PriceSortParm"] = sortOrder == "Price" ? "price_desc" : "Price";
+            ViewData["CurrentSort"] = sortOrder;
+
+            // Поиск (название ПК или телефон/имя юзера)
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                reservations = reservations.Where(r => 
+                    (r.Computer != null && r.Computer.Name.Contains(searchString)) ||
+                    (r.User != null && (
+                        (r.User.Name != null && r.User.Name.Contains(searchString)) ||
+                        r.User.Phone.Contains(searchString)
+                    ))
+                );
+            }
+
+            // Фильтрация
+            if (!String.IsNullOrEmpty(statusFilter))
+            {
+                reservations = reservations.Where(r => r.Status == statusFilter);
+            }
+
+            // Сортировка
+            switch (sortOrder)
+            {
+                case "date_desc":
+                    reservations = reservations.OrderByDescending(r => r.StartTime);
+                    break;
+                case "Price":
+                    reservations = reservations.OrderBy(r => r.TotalPrice);
+                    break;
+                case "price_desc":
+                    reservations = reservations.OrderByDescending(r => r.TotalPrice);
+                    break;
+                default:
+                    reservations = reservations.OrderBy(r => r.StartTime);
+                    break;
             }
 
             return View(await reservations.ToListAsync());
@@ -77,13 +118,20 @@ namespace ComputerClub.Controllers
             ViewBag.Computers = new SelectList(computers, "Id", "Name");
             // передаем цены для JS калькулятора
             ViewBag.ComputerPrices = computers.ToDictionary(c => c.Id, c => c.HourlyRate);
+
+            // список пакетов
+            var packages = _context.TariffPackages.Include(p => p.Tariff).ToList();
+            var packageList = packages.Select(p => new { Id = p.Id, Name = $"{p.Tariff?.Name} - {p.Name} ({p.DurationHours} ч, {p.FixedPrice} ₽)" }).ToList();
+            ViewBag.Packages = new SelectList(packageList, "Id", "Name");
+            ViewBag.PackageDetails = packages.ToDictionary(p => p.Id, p => new { p.DurationHours, p.FixedPrice });
+
             return View();
         }
 
         // сохранить новое бронирование
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ComputerId,StartTime,EndTime")] Reservation reservation)
+        public async Task<IActionResult> Create([Bind("ComputerId,StartTime,EndTime,TariffPackageId")] Reservation reservation)
         {
             // устанавливаем текущего пользователя
             reservation.UserId = GetCurrentUserId();
@@ -92,7 +140,17 @@ namespace ComputerClub.Controllers
 
             // считаем стоимость
             var computer = await _context.Computers.FindAsync(reservation.ComputerId);
-            if (computer != null)
+            
+            if (reservation.TariffPackageId.HasValue)
+            {
+                var package = await _context.TariffPackages.FindAsync(reservation.TariffPackageId.Value);
+                if (package != null)
+                {
+                    reservation.EndTime = reservation.StartTime.AddHours(package.DurationHours);
+                    reservation.TotalPrice = package.FixedPrice;
+                }
+            }
+            else if (computer != null)
             {
                 var hours = (decimal)(reservation.EndTime - reservation.StartTime).TotalHours;
                 reservation.TotalPrice = Math.Round(hours * computer.HourlyRate, 2);
@@ -145,6 +203,10 @@ namespace ComputerClub.Controllers
             ViewBag.Computers = new SelectList(
                 _context.Computers.Where(c => c.IsActive),
                 "Id", "Name");
+            var packagesRe = _context.TariffPackages.Include(p => p.Tariff).ToList();
+            var packageListRe = packagesRe.Select(p => new { Id = p.Id, Name = $"{p.Tariff?.Name} - {p.Name} ({p.DurationHours} ч, {p.FixedPrice} ₽)" }).ToList();
+            ViewBag.Packages = new SelectList(packageListRe, "Id", "Name");
+            
             return View(reservation);
         }
 

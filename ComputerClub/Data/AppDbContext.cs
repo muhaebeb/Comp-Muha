@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ComputerClub.Models;
 
 namespace ComputerClub.Data;
@@ -24,6 +24,12 @@ public class AppDbContext : DbContext
 
     // таблица периферии
     public DbSet<Peripheral> Peripherals { get; set; }
+
+    // таблица тарифов
+    public DbSet<Tariff> Tariffs { get; set; }
+
+    // таблица тарифных пакетов
+    public DbSet<TariffPackage> TariffPackages { get; set; }
 
     // настройка связей между таблицами
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -66,6 +72,30 @@ public class AppDbContext : DbContext
             .HasOne(p => p.Computer)
             .WithMany(c => c.Peripherals)
             .HasForeignKey(p => p.ComputerId);
+
+        // уникальное название тарифа
+        modelBuilder.Entity<Tariff>()
+            .HasIndex(t => t.Name)
+            .IsUnique();
+
+        // уникальное название пакета
+        modelBuilder.Entity<TariffPackage>()
+            .HasIndex(tp => tp.Name)
+            .IsUnique();
+
+        // связь: Tariff → TariffPackages
+        modelBuilder.Entity<TariffPackage>()
+            .HasOne(tp => tp.Tariff)
+            .WithMany(t => t.TariffPackages)
+            .HasForeignKey(tp => tp.TariffId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // связь: TariffPackage → Reservations
+        modelBuilder.Entity<Reservation>()
+            .HasOne(r => r.TariffPackage)
+            .WithMany(tp => tp.Reservations)
+            .HasForeignKey(r => r.TariffPackageId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // проверка: время окончания должно быть позже времени начала
         modelBuilder.Entity<Reservation>()

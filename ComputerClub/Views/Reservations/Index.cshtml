@@ -10,6 +10,28 @@
     <a asp-action="Create" class="btn btn-success">Новое бронирование</a>
 </p>
 
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row gx-2 gy-2 align-items-center">
+        <div class="col-sm-4">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Поиск по ПК или пользователю..." />
+        </div>
+        <div class="col-sm-3">
+            <select name="statusFilter" class="form-select">
+                <option value="">Все статусы</option>
+                @{ var status = ViewData["CurrentStatus"]?.ToString(); }
+                @if(status == "created") { <option value="created" selected>Создано</option> } else { <option value="created">Создано</option> }
+                @if(status == "active") { <option value="active" selected>Активно</option> } else { <option value="active">Активно</option> }
+                @if(status == "completed") { <option value="completed" selected>Завершено</option> } else { <option value="completed">Завершено</option> }
+                @if(status == "cancelled") { <option value="cancelled" selected>Отменено</option> } else { <option value="cancelled">Отменено</option> }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Искать</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
 @if (!Model.Any())
 {
     <div class="alert alert-info text-center mt-4">
@@ -28,9 +50,17 @@ else
                 {
                     <th>Пользователь</th>
                 }
-                <th>Начало</th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["DateSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-statusFilter="@ViewData["CurrentStatus"]">
+                        @(string.IsNullOrEmpty(ViewData["CurrentSort"]?.ToString()) ? "Начало (Сначала старые)" : (ViewData["CurrentSort"]?.ToString() == "date_desc" ? "Начало (Сначала новые)" : "Начало"))
+                    </a>
+                </th>
                 <th>Конец</th>
-                <th>Стоимость</th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-statusFilter="@ViewData["CurrentStatus"]">
+                        @(ViewData["CurrentSort"]?.ToString() == "price" ? "Стоимость (Сначала дешевые)" : (ViewData["CurrentSort"]?.ToString() == "price_desc" ? "Стоимость (Сначала дорогие)" : "Стоимость"))
+                    </a>
+                </th>
                 <th>Статус</th>
                 <th>Действия</th>
             </tr>

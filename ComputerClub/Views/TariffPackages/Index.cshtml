@@ -1,0 +1,81 @@
+@model IEnumerable<ComputerClub.Models.TariffPackage>
+
+@{
+    ViewData["Title"] = "Пакеты тарифов";
+}
+
+<h2>Пакеты тарифов</h2>
+
+@if (User.IsInRole("admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-success">Добавить пакет</a>
+    </p>
+}
+
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row gx-2 gy-2">
+        <div class="col-sm-4">
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Поиск по названию..." />
+        </div>
+        <div class="col-sm-4">
+            <select name="tariffFilter" asp-items="ViewBag.TariffId" class="form-select">
+                <option value="">Все тарифы</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Искать</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Пакеты не найдены.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Тариф</th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-tariffFilter="@ViewData["CurrentTariffFilter"]">
+                        @(ViewData["CurrentSort"]?.ToString() == "name_desc" ? "Название (Я-А)" : (string.IsNullOrEmpty(ViewData["CurrentSort"]?.ToString()) ? "Название (А-Я)" : "Название пакета"))
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["DurationSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-tariffFilter="@ViewData["CurrentTariffFilter"]">
+                        @(ViewData["CurrentSort"]?.ToString() == "duration_desc" ? "Сначала долгие" : (ViewData["CurrentSort"]?.ToString() == "duration" ? "Сначала короткие" : "Длительность"))
+                    </a>
+                </th>
+                <th>
+                    <a asp-action="Index" asp-route-sortOrder="@ViewData["PriceSortParm"]" asp-route-searchString="@ViewData["CurrentFilter"]" asp-route-tariffFilter="@ViewData["CurrentTariffFilter"]">
+                        @(ViewData["CurrentSort"]?.ToString() == "price_desc" ? "Сначала дорогие" : (ViewData["CurrentSort"]?.ToString() == "price" ? "Сначала дешевые" : "Фикс. цена"))
+                    </a>
+                </th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Tariff?.Name</td>
+                    <td>@item.Name</td>
+                    <td>@item.DurationHours ч</td>
+                    <td>@item.FixedPrice ₽</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Детали</a>
+                        @if (User.IsInRole("admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Редактировать</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Удалить</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -14,12 +14,18 @@ public class Peripheral
 
     // тип периферии: monitor, keyboard, mouse, headset
     [Required(ErrorMessage = "Укажите тип периферии")]
+    [StringLength(50)]
+    [Display(Name = "Тип")]
     public string Type { get; set; } = "";
 
     // название (например "LG 27UL500")
     [Required(ErrorMessage = "Введите название")]
+    [StringLength(100, ErrorMessage = "Максимум 100 символов")]
+    [Display(Name = "Название")]
     public string Name { get; set; } = "";
 
     // описание
+    [StringLength(500, ErrorMessage = "Максимум 500 символов")]
+    [Display(Name = "Описание")]
     public string? Description { get; set; }
 }

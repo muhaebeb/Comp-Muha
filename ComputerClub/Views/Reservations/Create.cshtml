@@ -23,12 +23,20 @@
             </div>
 
             <div class="mb-3">
+                <label asp-for="TariffPackageId" class="form-label">Тариф (Опционально)</label>
+                <select asp-for="TariffPackageId" asp-items="ViewBag.Packages" class="form-select" id="packageSelect">
+                    <option value="">-- Почасовая оплата --</option>
+                </select>
+                <span asp-validation-for="TariffPackageId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
                 <label asp-for="StartTime" class="form-label">Время начала</label>
                 <input asp-for="StartTime" type="datetime-local" class="form-control" id="startTime" min="@minDate" />
                 <span asp-validation-for="StartTime" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3" id="endTimeContainer">
                 <label asp-for="EndTime" class="form-label">Время окончания</label>
                 <input asp-for="EndTime" type="datetime-local" class="form-control" id="endTime" min="@minDate" />
                 <span asp-validation-for="EndTime" class="text-danger"></span>
@@ -48,7 +56,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">Забронировать</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Забронировать</button>
             <a asp-action="Index" class="btn btn-secondary">Отмена</a>
         </form>
     </div>
@@ -61,17 +69,14 @@
     <script>
         // цены компьютеров (из контроллера)
         var prices = @Json.Serialize(ViewBag.ComputerPrices);
-
-        // берём цены из option data-атрибутов (проще через JS)
-        document.querySelectorAll('#computerSelect option').forEach(function (opt) {
-            if (opt.value) {
-                // будем считать на сервере, пока используем простой подход
-            }
-        });
+        // детали пакетов
+        var packageDetails = @Json.Serialize(ViewBag.PackageDetails);
 
         var startInput = document.getElementById('startTime');
         var endInput = document.getElementById('endTime');
         var computerSelect = document.getElementById('computerSelect');
+        var packageSelect = document.getElementById('packageSelect');
+        var endTimeContainer = document.getElementById('endTimeContainer');
 
         // обновить минимум для endTime при выборе startTime
         startInput.addEventListener('change', function () {
@@ -84,13 +89,41 @@
 
         endInput.addEventListener('change', calcPrice);
         computerSelect.addEventListener('change', calcPrice);
+        packageSelect.addEventListener('change', function () {
+            if (this.value) {
+                // Пакет выбран, скрываем EndTime
+                endTimeContainer.style.display = 'none';
+                endInput.value = ''; // Очищаем ручной ввод
+            } else {
+                // Почасовая оплата
+                endTimeContainer.style.display = 'block';
+            }
+            calcPrice();
+        });
 
         function calcPrice() {
             var card = document.getElementById('priceCard');
             var start = startInput.value;
-            var end = endInput.value;
+            var compId = computerSelect.value;
+            var packId = packageSelect.value;
+            
+            if (!start || !compId) {
+                card.style.display = 'none';
+                return;
+            }
 
-            if (!start || !end) {
+            if (packId && packageDetails && packageDetails[packId]) {
+                // Выбран пакет
+                var pkg = packageDetails[packId];
+                document.getElementById('duration').textContent = pkg.durationHours + ' ч (Пакет)';
+                document.getElementById('totalPrice').textContent = pkg.fixedPrice + ' ₽';
+                card.style.display = 'block';
+                return;
+            }
+
+            // Иначе почасовая
+            var end = endInput.value;
+            if (!end) {
                 card.style.display = 'none';
                 return;
             }
@@ -117,14 +150,10 @@
 
             document.getElementById('duration').textContent = durationText;
 
-            // цену считаем точно
-            var compId = computerSelect.value;
             if (compId && prices[compId]) {
                 var hourlyRate = prices[compId];
                 var total = Math.round(hours * hourlyRate * 100) / 100;
                 document.getElementById('totalPrice').textContent = total + ' ₽';
-            } else {
-                document.getElementById('totalPrice').textContent = 'выберите ПК';
             }
 
             card.style.display = 'block';

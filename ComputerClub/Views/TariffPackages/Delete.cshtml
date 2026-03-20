@@ -1,0 +1,30 @@
+@model ComputerClub.Models.TariffPackage
+
+@{
+    ViewData["Title"] = "Удалить пакет";
+}
+
+<h2 class="text-danger">Удалить пакет</h2>
+<p>Вы уверены, что хотите удалить этот пакет?</p>
+
+<div>
+    <dl class="row mt-4">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TariffId)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Tariff.Name)</dd>
+        
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DurationHours)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DurationHours) ч</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FixedPrice)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.FixedPrice) ₽</dd>
+    </dl>
+    
+    <form asp-action="Delete" class="mt-4">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Удалить" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>

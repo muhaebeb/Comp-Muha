@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -25,6 +25,12 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Computers" asp-action="Index">Компьютеры</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Tariffs" asp-action="Index">Тарифы</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="TariffPackages" asp-action="Index">Пакеты</a>
                         </li>
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
